@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { containsPII, containsProfanity, isUsableComment, wantsExclusion } from "../src/lib/filters";
 import { buildImagePrompt, characterName, containsBannedTerm, stripBannedTerms, STYLE_PROMPT } from "../src/lib/style";
-import { buildParticipants, type ChatMessage } from "../src/lib/participants";
+import { buildParticipants, collectComments, type ChatMessage } from "../src/lib/participants";
 import { runQueue } from "../src/lib/queue";
 import { minPollIntervalMs, parseVideoId, toRows, type LiveChatItem } from "../src/lib/youtube";
 import { sanitizeProfile } from "../src/lib/generate";
@@ -235,5 +235,18 @@ describe("youtube", () => {
     expect(toRows(items)).toEqual([
       { id: "m1", channel_id: "UC1", display_name: "하나", message: "안녕", published_at: "2026-11-24T10:00:00Z", author_role: "moderator" },
     ]);
+  });
+});
+
+describe("collectComments", () => {
+  it("puts the representative comment first, then the rest in time order", () => {
+    const out = collectComments(["안녕하세요 반가워요", "저는 초등 정보 교사인데 파이썬으로 출결 앱을 만들었어요", "다음 방송도 기대돼요", "안녕하세요 반가워요"]);
+    expect(out[0]).toBe("저는 초등 정보 교사인데 파이썬으로 출결 앱을 만들었어요");
+    expect(out.slice(1)).toEqual(["안녕하세요 반가워요", "다음 방송도 기대돼요"]);
+  });
+  it("caps the number of comments and total length", () => {
+    const many = Array.from({ length: 100 }, (_, i) => `댓글 번호 ${i} 입니다 반가워요`);
+    expect(collectComments(many, 40).length).toBe(40);
+    expect(collectComments(many, 100, 200).join("").length).toBeLessThanOrEqual(200);
   });
 });

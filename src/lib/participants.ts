@@ -51,6 +51,26 @@ export function pickTopComments(comments: string[], max = 3): string[] {
   return scored.slice(0, max).map((s) => s.c.slice(0, 200));
 }
 
+/**
+ * 캐릭터 재료가 될 댓글 묶음: 맨 앞은 대표 댓글(선물 카드에 "내가 남긴 댓글"로 보임),
+ * 그 뒤는 나머지 쓸 수 있는 댓글을 시간순으로. 한 사람이 방송 내내 남긴 댓글 전체로 성향을 뽑기 위함.
+ * 너무 많이 쓴 사람은 앞에서부터 maxCount 개, 합계 maxChars 자까지만.
+ */
+export function collectComments(comments: string[], maxCount = 40, maxChars = 3000): string[] {
+  const usable = [...new Set(comments.map((c) => c.trim()).filter(isUsableComment))].map((c) => c.slice(0, 200));
+  const [best] = pickTopComments(usable, 1);
+  if (!best) return [];
+  const out = [best];
+  let chars = best.length;
+  for (const c of usable) {
+    if (c === best) continue;
+    if (out.length >= maxCount || chars + c.length > maxChars) break;
+    out.push(c);
+    chars += c.length;
+  }
+  return out;
+}
+
 export function buildParticipants(messages: ChatMessage[], opts: BuildOptions = {}): Participant[] {
   const staff = opts.staffChannelIds ?? new Set<string>();
   const excludeModerators = opts.excludeModerators ?? true;
@@ -66,7 +86,7 @@ export function buildParticipants(messages: ChatMessage[], opts: BuildOptions = 
     list.sort((a, b) => a.published_at.localeCompare(b.published_at));
     const latest = list[list.length - 1];
     const texts = list.map((m) => m.message);
-    const top = pickTopComments(texts);
+    const top = collectComments(texts);
 
     let reason: string | null = null;
     if (staff.has(channel_id) || list.some((m) => m.author_role === "owner")) reason = "staff";

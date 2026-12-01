@@ -15,7 +15,8 @@
     "generate": "tsx --env-file=.env.local scripts/generate-characters.ts",
     "youtube:oauth": "tsx --env-file=.env.local scripts/youtube-oauth.ts",
     "live": "tsx --env-file=.env.local scripts/live-generate.ts",
-    "reset": "tsx --env-file=.env.local scripts/reset-rehearsal.ts"
+    "reset": "tsx --env-file=.env.local scripts/reset-rehearsal.ts",
+    "replay": "tsx --env-file=.env.local scripts/collect-replay.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

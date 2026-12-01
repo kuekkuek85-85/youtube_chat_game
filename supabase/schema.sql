@@ -21,7 +21,7 @@ create table if not exists participants (
   channel_id      text primary key,
   display_name    text not null,
   comment_count   int  not null default 0,
-  top_comments    jsonb not null default '[]'::jsonb,  -- 필터를 통과한 대표 댓글 1~3개
+  top_comments    jsonb not null default '[]'::jsonb,  -- 필터를 통과한 댓글 (첫째 대표 댓글, 나머지 시간순, 최대 40개)
   keywords        jsonb not null default '[]'::jsonb,
   excluded        boolean not null default false,
   excluded_reason text,
